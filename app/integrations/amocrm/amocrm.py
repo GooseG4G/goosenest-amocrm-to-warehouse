@@ -4,7 +4,10 @@ import httpx
 
 from .settings import AmoCRMSettings
 
-__all__ = ["get_amocrm_settings", "get_amocrm_client"]
+__all__ = [
+    "get_amocrm_settings",
+    "get_amocrm_client",
+]
 
 
 @lru_cache(maxsize=1)
