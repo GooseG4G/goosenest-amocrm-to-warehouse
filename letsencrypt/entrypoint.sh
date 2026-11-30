@@ -4,13 +4,13 @@ set -eu
 
 if [ "${1:-}" = "issue" ]; then
   shift
-  : "${AMOCRM_HOSTNAME:?AMOCRM_HOSTNAME is not set}"
+  : "${PROJECT_DOMAIN:?PROJECT_DOMAIN is not set}"
 
   exec certbot certonly --webroot -w /var/www/certbot \
     --non-interactive --agree-tos \
-    --email "${LETSENCRYPT_ACCOUNT_EMAIL:?LETSENCRYPT_ACCOUNT_EMAIL is not set}" \
-    --cert-name "$AMOCRM_HOSTNAME" \
-    -d "$AMOCRM_HOSTNAME" "$@"
+    --register-unsafely-without-email \
+    --cert-name "$PROJECT_DOMAIN" \
+    -d "$PROJECT_DOMAIN" "$@"
 fi
 
 if [ "$#" -gt 0 ]; then
