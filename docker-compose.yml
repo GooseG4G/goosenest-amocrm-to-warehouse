@@ -14,7 +14,43 @@ services:
     ]
 
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
+
+  nginx:
+    image: nginx:1.29-alpine
+    restart: unless-stopped
+
+    environment:
+      AMOCRM_HOSTNAME: "${AMOCRM_HOSTNAME:?AMOCRM_HOSTNAME is not set}"
+
+    depends_on:
+      - app
+
+    ports:
+      - "80:80"
+      - "443:443"
+
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/templates/default.conf.template:ro
+      - ./letsencrypt/etc:/etc/letsencrypt:ro
+      - ./letsencrypt/www:/var/www/certbot:ro
+
+  letsencrypt:
+    profiles: ["certbot"]
+    image: goosenest/amocrm-to-warehouse-letsencrypt:latest
+    restart: unless-stopped
+
+    build:
+      context: ./letsencrypt
+      dockerfile: .dockerfile
+
+    environment:
+      AMOCRM_HOSTNAME: "${AMOCRM_HOSTNAME:?AMOCRM_HOSTNAME is not set}"
+      LETSENCRYPT_ACCOUNT_EMAIL: "${LETSENCRYPT_ACCOUNT_EMAIL:?LETSENCRYPT_ACCOUNT_EMAIL is not set}"
+
+    volumes:
+      - ./letsencrypt/etc:/etc/letsencrypt
+      - ./letsencrypt/www:/var/www/certbot
 
   redis:
     image: goosenest/amocrm-to-warehouse-redis:latest
