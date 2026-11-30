@@ -1,10 +1,9 @@
+from pydantic import Field
 from typing import List, Optional
 
-from pydantic import Field
-
 from .base import AmoCRMEntity
-from .collection import AmoCRMCollection
 from .field import AmoCRMFieldEntity
+from .collection import AmoCRMCollection
 
 __all__ = [
     "AmoCRMContactEntity",
