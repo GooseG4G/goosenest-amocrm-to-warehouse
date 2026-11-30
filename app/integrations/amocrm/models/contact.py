@@ -23,6 +23,16 @@ class AmoCRMContactEntity(AmoCRMEntity):
         description="AmoCRM contact name",
     )
 
+    first_name: Optional[str] = Field(
+        default=None,
+        description="AmoCRM contact first name",
+    )
+
+    last_name: Optional[str] = Field(
+        default=None,
+        description="AmoCRM contact last name",
+    )
+
     fields: Optional[List[AmoCRMFieldEntity]] = Field(
         default=None,
         alias="custom_fields_values",
