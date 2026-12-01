@@ -48,7 +48,13 @@ class PostgresSession:
         *args: Any,
         timeout: Optional[float] = None,
     ) -> str:
-        return await self._connection.execute(query, *args, timeout=timeout)
+        result = await self._connection.execute(
+            query,
+            *args,
+            timeout=timeout
+        )
+
+        return result
 
     async def executemany(
         self,
@@ -70,9 +76,18 @@ class PostgresSession:
         *args: Any,
         timeout: Optional[float] = None,
     ) -> List[PostgresResultT]:
-        records = await self._connection.fetch(query, *args, timeout=timeout)
+        records = await self._connection.fetch(
+            query,
+            *args,
+            timeout=timeout
+        )
 
-        return [model.model_validate({**record}) for record in records]
+        results = [
+            model.model_validate({**record})
+            for record in records
+        ]
+
+        return results
 
     async def fetchmany(
         self,
@@ -88,7 +103,12 @@ class PostgresSession:
             timeout=timeout,
         )
 
-        return [model.model_validate({**record}) for record in records]
+        results = [
+            model.model_validate({**record})
+            for record in records
+        ]
+
+        return results
 
     async def fetchrow(
         self,
@@ -111,9 +131,11 @@ class PostgresSession:
         column: int = 0,
         timeout: Optional[float] = None,
     ) -> Any:
-        return await self._connection.fetchval(
+        result = await self._connection.fetchval(
             query,
             *args,
             column=column,
             timeout=timeout,
         )
+
+        return result
