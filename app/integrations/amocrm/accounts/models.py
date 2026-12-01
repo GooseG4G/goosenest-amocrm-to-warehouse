@@ -1,17 +1,12 @@
 from pydantic import Field
 from typing import Any, Dict, Optional
 
-from .base import AmoCRMEntity
+from ..models import AmoCRMEntity
 
 __all__ = ["AmoCRMAccountEntity"]
 
 
 class AmoCRMAccountEntity(AmoCRMEntity):
-    subdomain: str = Field(
-        ...,
-        description="AmoCRM account subdomain",
-    )
-
     id: int = Field(
         ...,
         description="AmoCRM account id",
@@ -21,4 +16,9 @@ class AmoCRMAccountEntity(AmoCRMEntity):
         default=None,
         alias="_links",
         description="AmoCRM account links",
+    )
+
+    subdomain: str = Field(
+        ...,
+        description="AmoCRM account subdomain",
     )

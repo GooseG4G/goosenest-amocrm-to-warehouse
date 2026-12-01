@@ -9,7 +9,3 @@ class AmoCRMEntity(BaseModel):
         populate_by_name=True,
         serialize_by_alias=True,
     )
-
-
-
-

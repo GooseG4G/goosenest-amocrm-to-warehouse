@@ -1,7 +1,7 @@
 from pydantic import Field
 from typing import List, Optional
 
-from ..base import AmoCRMEntity
+from ...models import AmoCRMEntity
 
 __all__ = [
     "AmoCRMLeadWebhookEntity",
@@ -26,4 +26,3 @@ class AmoCRMLeadWebhookEvents(AmoCRMEntity):
         default=None,
         description="Updated leads",
     )
-

@@ -1,10 +1,9 @@
+from pydantic import Field
 from typing import List, Optional
 
-from pydantic import Field
-
-from ..base import AmoCRMEntity
-from ..collection import AmoCRMCollection
-from ..field import AmoCRMFieldEntity
+from ..models import AmoCRMEntity
+from ..collections.models import AmoCRMCollection
+from ..fields.models import AmoCRMFieldEntity
 
 __all__ = [
     "AmoCRMLeadEntity",

@@ -2,8 +2,8 @@ from typing import Any, Dict, List, Optional
 
 from pydantic import Field
 
-from ..base import AmoCRMEntity
-from ..collection import AmoCRMCollection
+from ...collections.models import AmoCRMCollection
+from ...models import AmoCRMEntity
 
 __all__ = [
     "AmoCRMLeadNoteEntity",
@@ -60,5 +60,5 @@ class AmoCRMLeadNoteCollection(AmoCRMCollection):
     embedded: Optional[AmoCRMLeadNoteEntities] = Field(
         default=None,
         alias="_embedded",
-        description="AmoCRM lead note collection data",
+        description="AmoCRM lead notes collection data",
     )

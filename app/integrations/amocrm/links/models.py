@@ -1,8 +1,8 @@
 from pydantic import Field
 from typing import Any, Dict, List, Optional
 
-from .base import AmoCRMEntity
-from .collection import AmoCRMCollection
+from ..models import AmoCRMEntity
+from ..collections.models import AmoCRMCollection
 
 __all__ = [
     "AmoCRMLinkEntity",

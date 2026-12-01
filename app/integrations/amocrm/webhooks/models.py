@@ -1,9 +1,8 @@
+from pydantic import Field
 from typing import Optional
 
-from pydantic import Field
-
-from ..base import AmoCRMEntity
-from .lead import AmoCRMLeadWebhookEvents
+from ..models import AmoCRMEntity
+from .leads.models import AmoCRMLeadWebhookEvents
 
 __all__ = ["AmoCRMWebhook"]
 

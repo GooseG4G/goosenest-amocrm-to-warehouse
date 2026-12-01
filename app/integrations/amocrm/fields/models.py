@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field
 from typing import Any, List, Optional
 
-from .base import AmoCRMEntity
+from ..models import AmoCRMEntity
 
 __all__ = [
     "AmoCRMFieldValue",
