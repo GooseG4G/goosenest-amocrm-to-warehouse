@@ -1,9 +1,9 @@
 import qs_codec
 
+from fastapi import HTTPException, Request, status
 from pydantic import ValidationError
-from fastapi import status, Request, HTTPException
 
-from integrations.amocrm.models.webhooks import AmoCRMWebhook
+from integrations.amocrm.webhooks.models import AmoCRMWebhook
 
 __all__ = ["get_webhook"]
 
@@ -15,16 +15,11 @@ async def get_webhook(request: Request) -> AmoCRMWebhook:
         data = qs_codec.decode(
             body.decode(
                 encoding="utf-8",
-                errors="strict"
+                errors="strict",
             )
         )
 
-        webhook = (
-            AmoCRMWebhook
-            .model_validate(data)
-        )
-
-        return webhook
+        return AmoCRMWebhook.model_validate(data)
 
     except (TypeError, ValueError, ValidationError) as error:
         raise HTTPException(

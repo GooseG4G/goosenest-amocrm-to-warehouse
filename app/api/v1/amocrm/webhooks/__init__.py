@@ -1,21 +1,18 @@
-from __future__ import annotations
-from typing import TYPE_CHECKING, Any
+from fastapi import APIRouter
 
-if TYPE_CHECKING:
-    from .webhooks import router
+from .depends import get_webhook
+from .webhooks import on_webhook
 
 __all__ = ["router"]
 
+router = APIRouter(
+    prefix="/webhooks",
+    tags=["amocrm.webhooks"],
+)
 
-def __getattr__(name: str) -> Any:
-    if name == "router":
-        from .webhooks import router
-
-        return router
-
-    message = (
-        f"module {__name__!r} "
-        f"has no attribute {name!r}"
-    )
-
-    raise AttributeError(message)
+router.add_api_route(
+    "",
+    on_webhook,
+    methods=["POST"],
+    status_code=202,
+)

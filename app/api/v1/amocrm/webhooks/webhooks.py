@@ -1,24 +1,14 @@
 import logging
-
-from fastapi import APIRouter, Depends, status
-from integrations.amocrm.models.webhooks import AmoCRMWebhook
+from fastapi import Depends
 
 from .depends import get_webhook
-
-
-router = APIRouter(
-    prefix="/webhooks",
-    tags=["amocrm.webhooks"],
-)
+from integrations.amocrm.webhooks.models import AmoCRMWebhook
 
 logger = logging.getLogger(__name__)
 
 
-@router.post("", status_code=status.HTTP_202_ACCEPTED)
-async def receive_webhook(webhook: AmoCRMWebhook = Depends(get_webhook)):
+async def on_webhook(webhook: AmoCRMWebhook = Depends(get_webhook)) -> None:
     logger.info(
         "Received amoCRM webhook: %s",
         webhook.model_dump(by_alias=True),
     )
-
-__all__ = ["router"]
