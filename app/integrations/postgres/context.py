@@ -47,7 +47,8 @@ class PostgresContext:
     async def acquire(self) -> AsyncGenerator[PostgresSession, None]:
         if self._pool is None:
             raise RuntimeError(
-                "PostgresContext is not open. Call 'await open()' first."
+                "PostgresContext is not open. "
+                "Call 'await open()' first."
             )
 
         async with self._pool.acquire() as connection:
