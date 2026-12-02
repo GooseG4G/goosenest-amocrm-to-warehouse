@@ -1,3 +1,5 @@
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
 CREATE TYPE task_status AS ENUM (
     'pending',
     'running',
@@ -6,24 +8,27 @@ CREATE TYPE task_status AS ENUM (
 );
 
 CREATE TABLE amocrm_lead_upsert_events (
-    lead_id BIGINT PRIMARY KEY,
-    revision BIGINT NOT NULL DEFAULT 1,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    event_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    lead_id BIGINT NOT NULL,
+    revision BIGSERIAL NOT NULL,
+    timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE amocrm_lead_link_tasks (
-    lead_id BIGINT PRIMARY KEY
-        REFERENCES amocrm_lead_upsert_events (lead_id) ON DELETE CASCADE,
+    task_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    lead_id BIGINT NOT NULL,
     status task_status NOT NULL DEFAULT 'pending',
-    revision BIGINT NOT NULL,
     error TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX amocrm_lead_upsert_events_updated_at_idx
-    ON amocrm_lead_upsert_events (updated_at);
+CREATE INDEX amocrm_lead_upsert_events_lead_id_timestamp_idx
+    ON amocrm_lead_upsert_events (lead_id, timestamp);
 
 CREATE INDEX amocrm_lead_link_tasks_status_updated_at_idx
     ON amocrm_lead_link_tasks (status, updated_at);
+
+CREATE UNIQUE INDEX amocrm_lead_link_tasks_active_lead_id_idx
+    ON amocrm_lead_link_tasks (lead_id)
+    WHERE status NOT IN ('success', 'failure');

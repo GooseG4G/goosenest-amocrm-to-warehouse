@@ -1,6 +1,9 @@
 from enum import StrEnum
 
-__all__ = ["PostgresTaskStatus"]
+__all__ = [
+    "PostgresTaskStatus",
+    "PostgresTaskType",
+]
 
 
 class PostgresTaskStatus(StrEnum):
@@ -8,3 +11,7 @@ class PostgresTaskStatus(StrEnum):
     RUNNING = "running"
     SUCCESS = "success"
     FAILURE = "failure"
+
+
+class PostgresTaskType(StrEnum):
+    STATUS = "task_status"
