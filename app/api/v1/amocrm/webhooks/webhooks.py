@@ -10,6 +10,7 @@ from integrations.postgres.tasks.enums import (
     PostgresTaskStatus,
     PostgresTaskType,
 )
+
 from integrations.postgres.tasks.models import PostgresTaskId
 
 from integrations.amocrm.webhooks.models import AmoCRMWebhook
@@ -58,6 +59,12 @@ async def on_webhook(
             upsert_events_query,
             [*webhook_lead_ids],
         )
+
+        if upsert_events:
+            logger.info(
+                "amocrm.webhook ✅ Stored %s AmoCRM lead upsert events",
+                len(upsert_events),
+            )
 
         upsert_event_lead_ids = {
             event.lead_id
@@ -108,14 +115,10 @@ async def on_webhook(
             [*pending_task_lead_ids],
         )
 
-        logger.info(
-            "amocrm.webhook ✅ Stored %s AmoCRM lead upsert events",
-            len(upsert_events),
-        )
-
-        logger.info(
-            "amocrm.webhook ✅ Created %s AmoCRM lead link tasks",
-            len(pending_tasks),
-        )
+        if pending_tasks:
+            logger.info(
+                "amocrm.webhook ✅ Created %s AmoCRM lead link tasks",
+                len(pending_tasks),
+            )
 
     return None
