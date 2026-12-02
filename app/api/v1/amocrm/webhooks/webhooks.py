@@ -1,30 +1,25 @@
 import logging
-
 from fastapi import Depends
 
-from integrations.amocrm.webhooks.models import AmoCRMWebhook
-from integrations.postgres.amocrm.enums import PostgresAmoCRMTable
-from integrations.postgres.amocrm.events.leads.upserts.enums import (
-    PostgresAmoCRMLeadUpsertEventColumn,
-)
-from integrations.postgres.amocrm.events.leads.upserts.models import (
-    PostgresAmoCRMLeadUpsertEvent,
-)
-from integrations.postgres.amocrm.tasks.leads.links.enums import (
-    PostgresAmoCRMLeadLinkTaskColumn,
-)
-from integrations.postgres.amocrm.tasks.leads.links.models import (
-    PostgresAmoCRMLeadLinkTask,
-)
+from .depends import get_webhook
+from ...depends import get_postgres_session
+
 from integrations.postgres.session import PostgresSession
+
 from integrations.postgres.tasks.enums import (
     PostgresTaskStatus,
     PostgresTaskType,
 )
+from integrations.postgres.tasks.models import PostgresTaskId
 
-from api.v1.depends import get_postgres_session
+from integrations.amocrm.webhooks.models import AmoCRMWebhook
+from integrations.postgres.amocrm.enums import PostgresAmoCRMTable
 
-from .depends import get_webhook
+from integrations.postgres.amocrm.events.leads.upserts.enums import PostgresAmoCRMLeadUpsertEventColumn
+
+from integrations.postgres.amocrm.tasks.leads.links.enums import PostgresAmoCRMLeadLinkTaskColumn
+from integrations.postgres.amocrm.leads.models import PostgresAmoCRMLeadId
+
 
 logger = logging.getLogger(__name__)
 
@@ -47,7 +42,7 @@ async def on_webhook(
         return None
 
     async with session.transaction():
-        events_query = f"""
+        upsert_events_query = f"""
             INSERT INTO {PostgresAmoCRMTable.LEAD_UPSERT_EVENTS} (
                 {PostgresAmoCRMLeadUpsertEventColumn.LEAD_ID}
             )
@@ -55,19 +50,22 @@ async def on_webhook(
             FROM UNNEST($1::BIGINT[]) AS events(
                 {PostgresAmoCRMLeadUpsertEventColumn.LEAD_ID}
             )
-            RETURNING *
+            RETURNING {PostgresAmoCRMLeadUpsertEventColumn.LEAD_ID}
         """
 
-        events = await session.fetch(
-            PostgresAmoCRMLeadUpsertEvent,
-            events_query,
+        upsert_events = await session.fetch(
+            PostgresAmoCRMLeadId,
+            upsert_events_query,
             [*webhook_lead_ids],
         )
 
-        event_lead_ids = {event.lead_id for event in events}
+        upsert_event_lead_ids = {
+            event.lead_id
+            for event in upsert_events
+        }
 
         active_tasks_query = f"""
-            SELECT *
+            SELECT {PostgresAmoCRMLeadLinkTaskColumn.LEAD_ID}
             FROM {PostgresAmoCRMTable.LEAD_LINK_TASKS}
             WHERE {PostgresAmoCRMLeadLinkTaskColumn.LEAD_ID} = ANY($1::BIGINT[])
               AND {PostgresAmoCRMLeadLinkTaskColumn.STATUS} NOT IN (
@@ -77,18 +75,18 @@ async def on_webhook(
         """
 
         active_tasks = await session.fetch(
-            PostgresAmoCRMLeadLinkTask,
+            PostgresAmoCRMLeadId,
             active_tasks_query,
-            [*event_lead_ids],
+            [*upsert_event_lead_ids],
         )
 
         active_task_lead_ids = {
-            task.lead_id
-            for task in active_tasks
+            lead.lead_id
+            for lead in active_tasks
         }
 
         pending_task_lead_ids = (
-            event_lead_ids
+            upsert_event_lead_ids
             - active_task_lead_ids
         )
 
@@ -101,19 +99,18 @@ async def on_webhook(
                 {PostgresAmoCRMLeadLinkTaskColumn.LEAD_ID}
             )
             ON CONFLICT DO NOTHING
-
-            RETURNING *
+            RETURNING {PostgresAmoCRMLeadLinkTaskColumn.TASK_ID}
         """
 
         pending_tasks = await session.fetch(
-            PostgresAmoCRMLeadLinkTask,
+            PostgresTaskId,
             pending_tasks_query,
             [*pending_task_lead_ids],
         )
 
         logger.info(
             "amocrm.webhook ✅ Stored %s AmoCRM lead upsert events",
-            len(events),
+            len(upsert_events),
         )
 
         logger.info(

@@ -1,7 +1,7 @@
 import qs_codec
 
-from fastapi import HTTPException, Request, status
 from pydantic import ValidationError
+from fastapi import HTTPException, Request, status
 
 from integrations.amocrm.webhooks.models import AmoCRMWebhook
 
