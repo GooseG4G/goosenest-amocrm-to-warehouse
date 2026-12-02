@@ -83,13 +83,13 @@ async def on_webhook(
         )
 
         active_task_lead_ids = {
-            task.lead_id 
+            task.lead_id
             for task in active_tasks
         }
 
         pending_task_lead_ids = (
-            event_lead_ids - 
-            active_task_lead_ids
+            event_lead_ids
+            - active_task_lead_ids
         )
 
         pending_tasks_query = f"""
@@ -101,7 +101,7 @@ async def on_webhook(
                 {PostgresAmoCRMLeadLinkTaskColumn.LEAD_ID}
             )
             ON CONFLICT DO NOTHING
-            
+
             RETURNING *
         """
 
