@@ -5,10 +5,10 @@ from fastapi import HTTPException, Request, status
 
 from integrations.amocrm.webhooks.models import AmoCRMWebhook
 
-__all__ = ["get_webhook"]
+__all__ = ["get_amocrm_webhook"]
 
 
-async def get_webhook(request: Request) -> AmoCRMWebhook:
+async def get_amocrm_webhook(request: Request) -> AmoCRMWebhook:
     body = await request.body()
 
     try:

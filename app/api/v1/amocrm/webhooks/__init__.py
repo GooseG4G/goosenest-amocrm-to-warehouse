@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from .depends import get_webhook
+from .depends import get_amocrm_webhook
 from .webhooks import on_webhook
 
 __all__ = ["router"]
