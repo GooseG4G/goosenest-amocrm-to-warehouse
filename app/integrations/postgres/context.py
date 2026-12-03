@@ -32,7 +32,7 @@ class PostgresContext:
 
     async def open(self) -> None:
         if self._pool is not None:
-            return
+            return None
 
         self._pool = await asyncpg.create_pool(
             host=self._settings.host,
