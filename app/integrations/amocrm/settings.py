@@ -33,3 +33,10 @@ class AmoCRMSettings(BaseSettings):
         alias="AMOCRM_TRANSPORT_TIMEOUT",
         description="AmoCRM transport timeout",
     )
+
+    lead_link_field_id: int = Field(
+        ...,
+        alias="AMOCRM_LEAD_LINK_FIELD_ID",
+        gt=0,
+        description="AmoCRM lead custom field id for warehouse link",
+    )
