@@ -10,6 +10,7 @@ from celery import Celery
 
 from .loop import get_event_loop
 from integrations.postgres import get_postgres_context
+from integrations.redis import get_redis_settings
 
 __all__ = ["worker"]
 
@@ -40,7 +41,13 @@ def on_worker_shutdown(**_) -> None:
     event_loop.close()
 
 
-worker = Celery("amocrm-to-warehouse")
+redis_settings = get_redis_settings()
+
+worker = Celery(
+    "amocrm-to-warehouse",
+    broker=redis_settings.broker_url,
+    backend=redis_settings.backend_url,
+)
 
 worker.conf.update(
     task_serializer="json",
