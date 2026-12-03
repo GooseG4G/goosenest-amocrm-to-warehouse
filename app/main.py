@@ -1,7 +1,7 @@
 import logging
-from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from contextlib import asynccontextmanager
 
 from api.v1 import router as v1_router
 from integrations.postgres import get_postgres_context
@@ -19,6 +19,7 @@ async def lifespan(_: FastAPI):
 
     try:
         yield
+
     finally:
         await context.close()
 
@@ -27,4 +28,5 @@ app = FastAPI(
     title="GooseNest amoCRM to Warehouse",
     lifespan=lifespan,
 )
+
 app.include_router(v1_router)
