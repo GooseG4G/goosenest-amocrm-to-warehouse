@@ -1,5 +1,4 @@
 from functools import lru_cache
-
 from .settings import RedisSettings
 
 __all__ = ["get_redis_settings"]
