@@ -1,1 +1,0 @@
-"""Synchronization tasks package."""
