@@ -130,7 +130,7 @@ services:
       retries: 30
 
   postgres:
-    image: postgres:17-alpine
+    image: postgres:19-alpine
     restart: unless-stopped
 
     environment:
@@ -150,7 +150,7 @@ services:
       start_period: 5s
 
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - postgres-data:/var/lib/postgresql
       - ./postgres/scheme.sql:/docker-entrypoint-initdb.d/001-scheme.sql:ro
 
 volumes:
