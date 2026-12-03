@@ -1,7 +1,7 @@
 import logging
 from fastapi import Depends
 
-from .depends import get_webhook
+from .depends import get_amocrm_webhook
 from ...depends import get_postgres_session
 
 from integrations.postgres.session import PostgresSession
@@ -12,21 +12,21 @@ from integrations.postgres.tasks.enums import (
 )
 
 from integrations.postgres.tasks.models import PostgresTaskId
+from integrations.postgres.amocrm.leads.models import PostgresAmoCRMLeadId
 
 from integrations.amocrm.webhooks.models import AmoCRMWebhook
 from integrations.postgres.amocrm.enums import PostgresAmoCRMTable
 
+from integrations.postgres.amocrm.tasks.leads.links.enums import PostgresAmoCRMLeadLinkTaskColumn
 from integrations.postgres.amocrm.events.leads.upserts.enums import PostgresAmoCRMLeadUpsertEventColumn
 
-from integrations.postgres.amocrm.tasks.leads.links.enums import PostgresAmoCRMLeadLinkTaskColumn
-from integrations.postgres.amocrm.leads.models import PostgresAmoCRMLeadId
-
+from worker.amocrm.tasks.leads.links import link_lead
 
 logger = logging.getLogger(__name__)
 
 
 async def on_webhook(
-    webhook: AmoCRMWebhook = Depends(get_webhook),
+    webhook: AmoCRMWebhook = Depends(get_amocrm_webhook),
     session: PostgresSession = Depends(get_postgres_session),
 ) -> None:
     if webhook.leads is None:
@@ -62,7 +62,7 @@ async def on_webhook(
 
         if upsert_events:
             logger.info(
-                "amocrm.webhook ✅ Stored %s AmoCRM lead upsert events",
+                "amocrm.webhook ✅ Stored %s AmoCRM lead upsert event(s)",
                 len(upsert_events),
             )
 
@@ -117,8 +117,20 @@ async def on_webhook(
 
         if pending_tasks:
             logger.info(
-                "amocrm.webhook ✅ Created %s AmoCRM lead link tasks",
+                "amocrm.webhook ✅ Created %s AmoCRM lead link task(s)",
                 len(pending_tasks),
             )
+
+    for task in pending_tasks:
+        link_lead.apply_async(
+            args=[str(task.task_id)],
+            task_id=str(task.task_id),
+        )
+
+    if pending_tasks:
+        logger.info(
+            "amocrm.webhook ✅ Dispatched %s AmoCRM lead link task(s)",
+            len(pending_tasks),
+        )
 
     return None
