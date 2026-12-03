@@ -1,5 +1,3 @@
-from urllib.parse import urlsplit, urlunsplit
-
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -7,33 +5,61 @@ __all__ = ["RedisSettings"]
 
 
 class RedisSettings(BaseSettings):
-    model_config = SettingsConfigDict(frozen=True, populate_by_name=True)
+    model_config = SettingsConfigDict(
+        frozen=True,
+        populate_by_name=True
+    )
 
-    url: str = Field(default="redis://redis:6379", alias="REDIS_URL")
+    host: str = Field(
+        default="redis",
+        alias="REDIS_HOST"
+    )
+
+    port: int = Field(
+        default=6379,
+        gt=0,
+        le=65535,
+        alias="REDIS_PORT",
+    )
+
     username: str = Field(
         default="goosenest-amocrm-to-warehouse",
         alias="REDIS_USERNAME",
     )
-    password: str = Field(..., alias="REDIS_PASSWORD")
-    broker_database: int = Field(default=0, alias="REDIS_BROKER_DATABASE", ge=0)
-    backend_database: int = Field(default=1, alias="REDIS_BACKEND_DATABASE", ge=0)
 
-    def database_url(self, database: int) -> str:
-        parts = urlsplit(self.url)
-        host = parts.hostname or "redis"
-        port = f":{parts.port}" if parts.port else ""
-        return urlunsplit((
-            parts.scheme,
-            f"{self.username}:{self.password}@{host}{port}",
-            f"/{database}",
-            "",
-            "",
-        ))
+    password: str = Field(
+        ...,
+        alias="REDIS_PASSWORD"
+    )
+
+    broker_database: int = Field(
+        default=0,
+        ge=0,
+        le=15,
+        alias="REDIS_BROKER_DATABASE",
+    )
+
+    backend_database: int = Field(
+        default=1,
+        ge=0,
+        le=15,
+        alias="REDIS_BACKEND_DATABASE",
+    )
 
     @property
     def broker_url(self) -> str:
-        return self.database_url(self.broker_database)
+        url = (
+            f"redis://{self.username}:{self.password}"
+            f"@{self.host}:{self.port}/{self.broker_database}"
+        )
+
+        return url
 
     @property
     def backend_url(self) -> str:
-        return self.database_url(self.backend_database)
+        url = (
+            f"redis://{self.username}:{self.password}"
+            f"@{self.host}:{self.port}/{self.backend_database}"
+        )
+
+        return url
