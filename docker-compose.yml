@@ -24,6 +24,37 @@ services:
       POSTGRES_USERNAME: "${POSTGRES_USERNAME:-goosenest_amocrm_to_warehouse}"
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is not set}"
 
+  worker:
+    image: goosenest/amocrm-to-warehouse:latest
+    restart: unless-stopped
+
+    build:
+      context: .
+      dockerfile: .dockerfile
+
+    command: [
+      "celery", "-A", "worker:worker", "worker", "--loglevel=INFO"
+    ]
+
+    depends_on:
+      redis:
+        condition: service_healthy
+
+      postgres:
+        condition: service_healthy
+
+    environment:
+      POSTGRES_HOST: "${POSTGRES_HOST:-postgres}"
+      POSTGRES_PORT: "${POSTGRES_PORT:-5432}"
+      POSTGRES_DATABASE: "${POSTGRES_DATABASE:-goosenest_amocrm_to_warehouse}"
+      POSTGRES_USERNAME: "${POSTGRES_USERNAME:-goosenest_amocrm_to_warehouse}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is not set}"
+      REDIS_URL: "${REDIS_URL:-redis://redis:6379}"
+      REDIS_USERNAME: "${REDIS_USERNAME:-goosenest-amocrm-to-warehouse}"
+      REDIS_PASSWORD: "${REDIS_PASSWORD:?REDIS_PASSWORD is not set}"
+      REDIS_BROKER_DATABASE: "${REDIS_BROKER_DATABASE:-0}"
+      REDIS_BACKEND_DATABASE: "${REDIS_BACKEND_DATABASE:-1}"
+
   nginx:
     image: nginx:1.31.10-alpine
     restart: unless-stopped
@@ -79,7 +110,7 @@ services:
     environment:
       REDIS_USERNAME: "${REDIS_USERNAME:-goosenest-amocrm-to-warehouse}"
       REDIS_PASSWORD: "${REDIS_PASSWORD:?REDIS_PASSWORD is not set}"
-    
+
     volumes:
       - redis-data:/data:rw
 
