@@ -1,4 +1,5 @@
 import asyncio
+import logging
 
 from celery.signals import (
     worker_process_init,
@@ -9,10 +10,17 @@ from kombu import Queue
 from celery import Celery
 
 from .loop import get_event_loop
-from integrations.postgres import get_postgres_context
+
 from integrations.redis import get_redis_settings
+from integrations.postgres import get_postgres_context
 
 __all__ = ["worker"]
+
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="[%(asctime)s] %(levelname)s %(name)s: %(message)s",
+)
 
 
 @worker_process_init.connect

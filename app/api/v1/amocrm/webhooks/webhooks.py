@@ -1,4 +1,6 @@
 import logging
+from typing import Annotated
+
 from fastapi import Depends
 
 from .depends import get_amocrm_webhook
@@ -7,8 +9,8 @@ from ...depends import get_postgres_session
 from integrations.postgres.session import PostgresSession
 
 from integrations.postgres.tasks.enums import (
-    PostgresTaskStatus,
     PostgresTaskType,
+    PostgresTaskStatus,
 )
 
 from integrations.postgres.tasks.models import PostgresTaskId
@@ -26,8 +28,8 @@ logger = logging.getLogger(__name__)
 
 
 async def on_webhook(
-    webhook: AmoCRMWebhook = Depends(get_amocrm_webhook),
-    session: PostgresSession = Depends(get_postgres_session),
+    webhook: Annotated[AmoCRMWebhook, Depends(get_amocrm_webhook)],
+    session: Annotated[PostgresSession, Depends(get_postgres_session)],
 ) -> None:
     if webhook.leads is None:
         return None

@@ -1,8 +1,9 @@
 import logging
 from uuid import UUID
 
+from ....loop import get_event_loop
 from worker import worker
-from worker.loop import get_event_loop
+
 
 logger = logging.getLogger(__name__)
 
@@ -12,6 +13,7 @@ async def _link_lead(task_id: UUID) -> None:
         "amocrm.leads.link Started lead link task %s",
         task_id,
     )
+
     return None
 
 
